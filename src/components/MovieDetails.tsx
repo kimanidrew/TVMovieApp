@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Video from 'react-native-video';
+import LinearGradient from 'react-native-linear-gradient';
 import type {CatalogItem} from '../api/catalog';
 import {colors} from '../theme/colors';
 
@@ -28,14 +29,14 @@ export default function MovieDetails({item, onPlay, onClose}: Props) {
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: 1,
-      duration: 800,
+      duration: 500,
       useNativeDriver: true,
     }).start();
   }, [fadeAnim]);
 
   return (
     <Animated.View style={[styles.container, {opacity: fadeAnim}]}>
-      {/* BACKGROUND VIDEO PREVIEW (Muted) OR IMAGE */}
+      {/* BACKGROUND VIDEO PREVIEW OR IMAGE */}
       <View style={styles.backgroundContainer}>
         {source ? (
           <Video
@@ -48,30 +49,59 @@ export default function MovieDetails({item, onPlay, onClose}: Props) {
             paused={false}
             muted={true}
             repeat={true}
+            shutterColor="transparent"
           />
         ) : (
-          <Image source={{uri: item.thumbnail}} style={styles.backgroundMedia} />
+          <Image source={{uri: item.thumbnail}} style={styles.backgroundMedia} resizeMode="cover" />
         )}
         
-        {/* GRADIENT MASKS */}
-        <View style={styles.gradientLeft} />
-        <View style={styles.gradientBottom} />
+        {/* CINEMATIC GRADIENT OVERLAYS */}
+        <LinearGradient
+          colors={['rgba(0,0,0,0.85)', 'rgba(0,0,0,0.4)', 'rgba(0,0,0,0.1)', 'transparent']}
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 0}}
+          style={styles.gradientLeft}
+        />
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.95)', '#000000']}
+          start={{x: 0, y: 0}}
+          end={{x: 0, y: 1}}
+          style={styles.gradientBottom}
+        />
       </View>
 
-      {/* CONTENT */}
+      {/* OVERLAY CONTENT AREA */}
       <View style={styles.contentContainer}>
+        <View style={styles.topBar}>
+          <View>
+            <Text style={styles.detailLabel}>Details</Text>
+            <Text style={styles.subtitle}>Recommended for your next watch</Text>
+          </View>
+
+          <Pressable
+            onPress={onClose}
+            hasTVPreferredFocus={true}
+            style={({focused}) => [
+              styles.closeButton,
+              focused && styles.closeButtonFocused,
+            ]}>
+            <Icon name="close" size={22} color="#FFFFFF" />
+          </Pressable>
+        </View>
+
         <Text style={styles.title} numberOfLines={2}>
           {item.title}
         </Text>
-        
+
         <View style={styles.metadataRow}>
+          <Text style={styles.matchText}>98% Match</Text>
           <Text style={styles.metadataText}>2026</Text>
           <View style={styles.metadataBadge}>
             <Text style={styles.metadataBadgeText}>TV-MA</Text>
           </View>
           <Text style={styles.metadataText}>2h 15m</Text>
-          <View style={styles.metadataBadge}>
-            <Text style={styles.metadataBadgeText}>4K Ultra HD</Text>
+          <View style={styles.resolutionBadge}>
+            <Text style={styles.resolutionBadgeText}>4K Ultra HD</Text>
           </View>
         </View>
 
@@ -90,8 +120,8 @@ export default function MovieDetails({item, onPlay, onClose}: Props) {
           >
             {({focused}) => (
               <>
-                <Icon name="play" size={28} color={focused ? colors.primary : '#000'} style={{marginRight: 8}} />
-                <Text style={[styles.playButtonText, focused && {color: colors.primary}]}>Play</Text>
+                <Icon name="play" size={26} color="#000000" style={{marginRight: 6}} />
+                <Text style={styles.playButtonText}>Play</Text>
               </>
             )}
           </Pressable>
@@ -105,8 +135,8 @@ export default function MovieDetails({item, onPlay, onClose}: Props) {
           >
             {({focused}) => (
               <>
-                <Icon name="plus" size={28} color={focused ? '#000' : colors.text} style={{marginRight: 8}} />
-                <Text style={[styles.secondaryButtonText, focused && {color: '#000'}]}>My List</Text>
+                <Icon name="plus" size={24} color={focused ? '#000000' : '#FFFFFF'} style={{marginRight: 6}} />
+                <Text style={[styles.secondaryButtonText, focused && {color: '#000000'}]}>My List</Text>
               </>
             )}
           </Pressable>
@@ -118,7 +148,7 @@ export default function MovieDetails({item, onPlay, onClose}: Props) {
             ]}
           >
             {({focused}) => (
-              <Icon name="thumb-up-outline" size={24} color={focused ? '#000' : colors.text} />
+              <Icon name="thumb-up-outline" size={22} color={focused ? '#000000' : '#FFFFFF'} />
             )}
           </Pressable>
         </View>
@@ -130,8 +160,8 @@ export default function MovieDetails({item, onPlay, onClose}: Props) {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.background,
-    zIndex: 100, // Top level over MainApp
+    backgroundColor: '#000000',
+    zIndex: 100,
   },
   backgroundContainer: {
     ...StyleSheet.absoluteFillObject,
@@ -141,44 +171,91 @@ const styles = StyleSheet.create({
   backgroundMedia: {
     width: '100%',
     height: '100%',
+    position: 'absolute',
   },
   gradientLeft: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    width: '50%', // Simulates fade from left
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: '65%',
+    zIndex: 1,
   },
   gradientBottom: {
     position: 'absolute',
     bottom: 0,
-    width: '100%',
-    height: height * 0.4,
-    backgroundColor: 'rgba(0,0,0,0.8)', // Simulates fade from bottom
+    left: 0,
+    right: 0,
+    height: height * 0.55,
+    zIndex: 2,
   },
   contentContainer: {
     position: 'absolute',
-    left: '5%',
-    top: '25%',
+    left: 60,
+    top: '18%',
     width: '45%',
+    paddingRight: 10,
+    zIndex: 3,
+  },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  detailLabel: {
+    color: colors.primary || '#E50914',
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 2,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  subtitle: {
+    color: '#A3A3A3',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  closeButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  closeButtonFocused: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
+    transform: [{scale: 1.1}],
   },
   title: {
-    fontSize: 64,
+    fontSize: 52,
     fontWeight: '900',
-    color: colors.text,
-    marginBottom: 20,
-    textShadowColor: 'rgba(0,0,0,0.8)',
+    color: '#FFFFFF',
+    marginBottom: 16,
+    letterSpacing: -0.5,
+    textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: {width: 0, height: 2},
-    textShadowRadius: 10,
+    textShadowRadius: 6,
   },
   metadataRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 22,
     gap: 12,
   },
+  matchText: {
+    color: '#46D369',
+    fontWeight: '800',
+    fontSize: 15,
+  },
   metadataText: {
-    color: '#46D369', // Netflix typical green match text
-    fontWeight: 'bold',
-    fontSize: 16,
+    color: '#E5E5E5',
+    fontWeight: '600',
+    fontSize: 15,
   },
   metadataBadge: {
     borderWidth: 1,
@@ -189,67 +266,73 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   metadataBadgeText: {
-    color: 'rgba(255,255,255,0.8)',
+    color: '#E5E5E5',
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
+  },
+  resolutionBadge: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  resolutionBadgeText: {
+    color: '#A3A3A3',
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
   description: {
-    fontSize: 18,
-    color: colors.text,
-    lineHeight: 28,
-    marginBottom: 40,
-    textShadowColor: 'rgba(0,0,0,0.8)',
-    textShadowOffset: {width: 0, height: 2},
-    textShadowRadius: 5,
+    fontSize: 16,
+    color: '#E5E5E5',
+    lineHeight: 26,
+    marginBottom: 36,
+    fontWeight: '400',
   },
   actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: 14,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 28,
     paddingVertical: 12,
     borderRadius: 6,
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: 'transparent',
   },
   actionIconButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(42,42,42,0.6)',
-    borderWidth: 3,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: 'rgba(42, 42, 42, 0.75)',
+    borderWidth: 2,
     borderColor: 'transparent',
   },
   playButton: {
-    backgroundColor: colors.text,
+    backgroundColor: '#FFFFFF',
   },
   secondaryButton: {
-    backgroundColor: 'rgba(42,42,42,0.6)',
+    backgroundColor: 'rgba(42, 42, 42, 0.75)',
   },
   playButtonText: {
-    color: '#000',
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: '#000000',
+    fontSize: 16,
+    fontWeight: '700',
   },
   secondaryButtonText: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   buttonFocused: {
-    transform: [{scale: 1.05}],
-    borderColor: colors.focus, // White outline
-    backgroundColor: colors.text,
-    shadowColor: colors.focus,
-    shadowOffset: {width: 0, height: 0},
-    shadowOpacity: 0.8,
-    shadowRadius: 10,
-    elevation: 5,
+    transform: [{scale: 1.06}],
+    borderColor: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
   },
 });
